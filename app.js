@@ -40,3 +40,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('.navdrop').class
 document.addEventListener('submit',e=>{if(e.target.matches('.demoform')){e.preventDefault();if(location.hash.includes('/contact')){toast('Demo form validated. No message was sent.');e.target.reset()}else{e.target.reset();location.hash='/demo';toast('Sample studio opened. No account created.')}}});
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();main.scrollIntoView()});
 window.addEventListener('hashchange',render);render();
+function syncNavigation(){const route=location.hash.slice(2).split('?')[0]||'';document.querySelectorAll('.header a[href^="#/"]').forEach(a=>{if(a.getAttribute('href')==='#/'+route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const trigger=$('.navtrigger');if(['hosting','distribution','monetization','analytics','websites','demo'].includes(route))trigger.setAttribute('aria-current','page');else trigger.removeAttribute('aria-current');$('#menu').setAttribute('aria-label','Open navigation');}
+syncNavigation();window.addEventListener('hashchange',syncNavigation);
+$('#menu').addEventListener('click',()=>{$('#menu').setAttribute('aria-label',$('#menu').getAttribute('aria-expanded')==='true'?'Close navigation':'Open navigation')});
+$('#navlinks').addEventListener('click',e=>{if(!e.target.closest('a[href^="#/"]'))return;$('#navlinks').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');$('#menu').setAttribute('aria-label','Open navigation');$('.navdrop').classList.remove('open');$('.navtrigger').setAttribute('aria-expanded','false')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#menu').setAttribute('aria-label','Open navigation')});
+
+// Keep keyboard access predictable when opening or dismissing the compact navigation.
+$('#menu').addEventListener('click',e=>{if(e.detail===0&&$('#menu').getAttribute('aria-expanded')==='true')$('.navtrigger').focus()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const current=document.activeElement;if(current?.closest('#platform-menu'))$('.navtrigger').focus();else if(current?.closest('#navlinks')&&window.matchMedia('(max-width:860px)').matches)$('#menu').focus()});
